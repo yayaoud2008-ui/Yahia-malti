@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+:root {
+  --drop-primary: #d4a33a;
+  --drop-secondary: #8c621f;
+  --drop-bg: #0b0a08;
+  --drop-text: #f6f1e7;
+  --drop-surface: #14120e;
+  --drop-border: rgba(212, 163, 58, 0.22);
+  --drop-muted: rgba(246, 241, 231, 0.66);
+  --drop-glow: rgba(212, 163, 58, 0.18);
+  --theme-transition: background-color 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    fill 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    stroke 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    direction: rtl;
+    scroll-behavior: smooth;
+    background-color: var(--drop-bg);
+    color: var(--drop-text);
+    font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, sans-serif;
+    transition: var(--theme-transition);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: var(--drop-bg);
+    color: var(--drop-text);
+    transition: var(--theme-transition);
+  }
+
+  ::selection {
+    background-color: var(--drop-primary);
+    color: var(--drop-bg);
+  }
+}
+
+.font-calligraphy {
+  font-family: 'Aref Ruqaa', serif;
+  line-height: 1.25;
+}
+
+.font-body {
+  font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-mono-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.theme-surface {
+  background-color: var(--drop-surface);
+  border-color: var(--drop-border);
+  transition: var(--theme-transition);
+}
+
+.theme-transition {
+  transition: var(--theme-transition);
+}
+
+/* Grain / analog 35mm texture overlay — pointer-events none for 60fps performance */
+.masar-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+}
+
+/* Infinite slogan marquee */
+@keyframes masar-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: masar-marquee 26s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .marquee-track {
+    animation: none;
+  }
+
+  .theme-transition,
+  .theme-surface,
+  html,
+  body {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Custom minimal scrollbar matched to drop theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--drop-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--drop-border);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--drop-primary);
+}

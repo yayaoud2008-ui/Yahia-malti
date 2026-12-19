@@ -1,0 +1,156 @@
+// Reference Prisma Schema for external PostgreSQL deployment.
+// The live AI Studio preview runs on the self-contained server-side atomic store (server/store.ts).
+// To migrate to PostgreSQL, configure DATABASE_URL and run `npx prisma migrate deploy`.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PatternType {
+  dunes
+  waves
+  peaks
+  leaves
+  none
+}
+
+enum SizeCode {
+  S
+  M
+  L
+  XL
+}
+
+enum OrderStatus {
+  new
+  confirmed
+  shipped
+  delivered
+  cancelled
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  EDITOR
+  FULFILLMENT
+}
+
+model Drop {
+  id             String      @id @default(cuid())
+  slug           String      @unique
+  name           String
+  shortName      String
+  englishName    String
+  tagline        String
+  description    String
+  primaryColor   String      @db.VarChar(7)
+  secondaryColor String      @db.VarChar(7)
+  bgColor        String      @db.VarChar(7)
+  textColor      String      @db.VarChar(7)
+  coverImage     String
+  pattern        PatternType @default(none)
+  isFeatured     Boolean     @default(false)
+  isUpcoming     Boolean     @default(false)
+  launchDate     DateTime?
+  sortOrder      Int         @default(1)
+  products       Product[]
+  orders         Order[]
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
+
+model Product {
+  id          String      @id @default(cuid())
+  dropId      String
+  drop        Drop        @relation(fields: [dropId], references: [id], onDelete: Cascade)
+  slug        String      @unique
+  name        String
+  description String
+  material    String
+  fit         String
+  price       Int
+  images      String[]
+  imageFilter String?
+  stockS      Int         @default(0)
+  stockM      Int         @default(0)
+  stockL      Int         @default(0)
+  stockXL     Int         @default(0)
+  isLimited   Boolean     @default(true)
+  isFeatured  Boolean     @default(false)
+  orders      Order[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Wilaya {
+  code        Int     @id
+  name        String
+  shippingFee Int
+  orders      Order[]
+}
+
+model Order {
+  id           String      @id @default(cuid())
+  orderNumber  String      @unique
+  productId    String
+  product      Product     @relation(fields: [productId], references: [id])
+  dropId       String
+  drop         Drop        @relation(fields: [dropId], references: [id])
+  size         SizeCode
+  quantity     Int         @default(1) // Enforced strictly = 1 via server validation & DB CHECK
+  unitPrice    Int
+  shippingFee  Int
+  totalPrice   Int
+  customerName String
+  phone        String
+  wilayaCode   Int
+  wilaya       Wilaya      @relation(fields: [wilayaCode], references: [code])
+  address      String
+  status       OrderStatus @default(new)
+  notes        String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([phone])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model AdminUser {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  passwordHash   String
+  role           AdminRole @default(SUPER_ADMIN)
+  totpEnabled    Boolean   @default(false)
+  totpSecret     String?
+  failedAttempts Int       @default(0)
+  lockedUntil    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorEmail String
+  actorRole  String
+  action     String
+  details    String
+  ip         String
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model StoreSettings {
+  id                Int      @id @default(1)
+  whatsappNumber    String
+  announcementText  String
+  shippingEnabled   Boolean  @default(true)
+  freeShippingAbove Int?
+  updatedAt         DateTime @updatedAt
+}

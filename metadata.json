@@ -1,0 +1,6 @@
+{
+  "name": "مسار — Masar Algerian Streetwear",
+  "description": "علامة أزياء الشارع الجزائرية الفاخرة. كل درب… مسار. مجموعات محدودة مستوحاة من الصحراء، البحر، الجبل، والغابة مع الدفع عند الاستلام لجميع 58 ولاية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
